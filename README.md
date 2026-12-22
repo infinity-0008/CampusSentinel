@@ -1,5 +1,7 @@
 # CampusSentinel
 
+[Run the local Day 1 stack](docs/foundation.md) · Current implementation covers connectivity only. The capabilities below describe the roadmap.
+
 **AI-Powered Student Risk Investigator & Campus Administration Assistant**
 
 [![MCP](https://img.shields.io/badge/Protocol-Model%20Context%20Protocol-blue?style=flat-square)](https://modelcontextprotocol.io)

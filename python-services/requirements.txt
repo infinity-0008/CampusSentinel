@@ -1,0 +1,4 @@
+fastmcp>=2.14,<3
+fastapi>=0.120,<1
+uvicorn>=0.35,<1
+pymongo>=4.13,<5
