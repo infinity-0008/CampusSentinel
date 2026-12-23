@@ -69,3 +69,5 @@ CampusSentinel follows a **modular hybrid architecture** that decouples web secu
            ┌─────────────────┐
            │     MongoDB     │
            └─────────────────┘
+
+[Week 1 decisions and synthetic database setup](docs/week-one.md)
