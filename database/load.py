@@ -1,4 +1,6 @@
 """Bootstrap empty local development databases. No replace, delete or drop."""
+import os
+from provision import provision
 from collections import Counter, defaultdict
 from pymongo import MongoClient
 from generate import records
@@ -21,7 +23,7 @@ def main():
                     coll.create_index('expiresAt',expireAfterSeconds=0)
         counts = Counter()
         buffers = defaultdict(list)
-        for name, doc in records():
+        for name, doc in records(3 if os.getenv('SEED_SMALL')=='1' else 60):
             buf = buffers[name]
             buf.append(doc)
             counts[name]+=1
@@ -33,6 +35,7 @@ def main():
                 erp[name].insert_many(buf)
             if erp[name].count_documents({}) != counts[name]:
                 raise RuntimeError(f'Count mismatch for {name}')
+        provision(erp, app)
         print(dict(counts))
 
 

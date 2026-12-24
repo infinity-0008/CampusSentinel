@@ -1,6 +1,6 @@
 FROM node:22-alpine AS build
 WORKDIR /app
-COPY package.json tsconfig.json test.mjs ./
+COPY package.json tsconfig.json test.mjs policy.test.mjs ./
 RUN npm install --no-audit --no-fund
 COPY src ./src
 RUN npm test && npm prune --omit=dev

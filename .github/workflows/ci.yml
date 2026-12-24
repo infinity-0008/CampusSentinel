@@ -1,0 +1,33 @@
+name: CampusSentinel integration
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check fixture and provisioning
+        run: |
+          python3 database/check.py
+          python3 -m unittest discover -s database
+      - name: Build and run backend tests
+        run: |
+          docker compose config --quiet
+          docker compose --profile setup build
+      - name: Seed disposable MongoDB
+        run: docker compose --profile setup run --rm -e SEED_SMALL=1 seed
+      - name: Test web, MCP, authentication and role boundaries
+        run: |
+          docker compose up --no-build -d
+          python3 tests/smoke.py
+          python3 tests/auth_smoke.py
+      - name: Show service status on failure
+        if: failure()
+        run: docker compose ps -a
+      - name: Dispose of runner data
+        if: always()
+        run: docker compose --profile setup down -v
