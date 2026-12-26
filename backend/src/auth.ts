@@ -123,7 +123,7 @@ export async function authRouter(client: MongoClient) {
     res.json({ token, role: user.role, expiresIn: 900 });
   });
 
-  router.use(async (req, res, next) => {
+  const authenticate: express.RequestHandler = async (req, res, next) => {
     const token = req.get("Authorization")?.match(/^Bearer (\S+)$/)?.[1];
     if (!token) { res.sendStatus(401); return; }
     const verified = await jwtVerify(token, secret, { issuer, audience, algorithms: ["HS256"] })
@@ -139,7 +139,8 @@ export async function authRouter(client: MongoClient) {
     res.locals.user = user;
     res.locals.sid = session._id;
     next();
-  });
+  };
+  router.use(authenticate);
   router.get("/me", (_req, res) => {
     const { loginId, role, sourceId } = res.locals.user;
     res.json({ loginId, role, sourceId });
@@ -169,5 +170,5 @@ export async function authRouter(client: MongoClient) {
     }
     res.json({ studentId, name: student.name, collegeId: student.collegeId, sectionId: section._id });
   });
-  return router;
+  return { router, authenticate };
 }

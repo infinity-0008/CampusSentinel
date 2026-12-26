@@ -17,6 +17,12 @@ ARGS = ('STU0121', TERM, SUBJECT)
 
 
 class Rows(list):
+    def replace_one(self, query, document, upsert):
+        existing = self.find_one(query)
+        if existing:
+            self.remove(existing)
+        self.append(document)
+
     def limit(self, size):
         return self[:size]
 
@@ -58,7 +64,7 @@ class Tools(unittest.TestCase):
         self.session = dict(_id=sid, institutionId='INS001', userId='user', version=1,
                             expiresAt=datetime.now(timezone.utc)+timedelta(minutes=1))
         self.mongo = {'college_erp':self.erp,'campus_sentinel':{
-            'sessions':Rows([self.session]), 'users':Rows([self.user])}}
+            'query_cache':Rows(), 'sessions':Rows([self.session]), 'users':Rows([self.user])}}
         for domain in ('students','fees','academics'):
             register(self.tools, domain, self.mongo, lambda: self.headers, 'k'*32)
 

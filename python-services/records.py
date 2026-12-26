@@ -5,6 +5,7 @@ from functools import wraps
 from inspect import signature
 from uuid import uuid4
 
+from summary_cache import execute
 from campus import College, Problem, actor_for
 
 
@@ -17,7 +18,7 @@ def register(server, domain, mongo, headers, service_key, annotations=None):
             try:
                 actor = actor_for(mongo['campus_sentinel'], headers(), service_key, now)
                 scoped = College(mongo['college_erp'], actor)
-                data = fn(scoped, *args, **kwargs)
+                data = execute(fn, scoped, actor, mongo['campus_sentinel'], now, meta, args, kwargs)
                 return dict(success=True, schemaVersion='1.0', data=data,
                             evidence=scoped.evidence, metadata=meta)
             except Problem as err:
