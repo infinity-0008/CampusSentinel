@@ -1,0 +1,11 @@
+{
+  "name": "campus-sentinel",
+  "private": true,
+  "scripts": {
+    "format": "prettier --write backend/src frontend/src",
+    "format:check": "prettier --check backend/src frontend/src",
+    "dev:api": "npm --prefix backend run dev",
+    "dev:web": "npm --prefix frontend run dev"
+  },
+  "devDependencies": { "prettier": "3.5.3" }
+}

@@ -77,3 +77,5 @@ CampusSentinel follows a **modular hybrid architecture** that decouples web secu
 [Day 4 MCP tools and access rules](docs/day-4.md)
 
 [Day 5 records API, cache and audit contract](docs/day-5.md)
+
+[Day 6 React portal and development tools](docs/day-6.md)

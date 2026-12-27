@@ -44,11 +44,28 @@ def activate(login,role):
 
 if __name__=='__main__':
     call('me',expected=401)
+    call('workspace',expected=401)
     student,old=activate('24CSE001','STUDENT')
     assert call('me',token=student)['sourceId']=='STU0121'
+    workspace=call('workspace',token=student)
+    assert workspace['termId']=='2026-1'
+    assert len(workspace['options'])==1
+    assert workspace['options'][0]['sectionId']=='CSE-2024-A-5'
+    assert 'CSE-501' in workspace['options'][0]['subjects']
+    headers={'Authorization':'Bearer '+student,'Content-Type':'application/json'}
+    req=Request(BASE+'density',b'{"density":"compact"}',headers,method='PUT')
+    with urlopen(req,timeout=15) as res:
+        assert res.status==204
+        cookie=res.headers['Set-Cookie']
+        assert 'HttpOnly' in cookie and 'SameSite=Strict' in cookie
+    headers['Cookie']=cookie.split(';')[0]
+    with urlopen(Request(BASE+'workspace',headers=headers),timeout=15) as res:
+        assert json.load(res)['compact'] is True
     call('students/STU0121',token=student)
     call('students/STU0122',token=student,expected=403)
     teacher,_=activate('FAC011','TEACHER')
+    choices=call('workspace',token=teacher)['options']
+    assert any(c['sectionId']=='CSE-2024-A-5' and c['subjects']==['CSE-501'] for c in choices)
     assert set(call('students/STU0121',token=teacher))=={'studentId','collegeId','sectionId','name'}
     call('students/STU0601',token=teacher,expected=403)
     admin,_=activate('ADM001','ADMIN')

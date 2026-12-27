@@ -1,7 +1,11 @@
 export type Actor = { role: string; sourceId: string; institutionId: string };
 export type Resource = {
-  institutionId: string; studentId: string; subjectTeacher?: string;
-  coordinator?: string; mentor?: string; hod?: string;
+  institutionId: string;
+  studentId: string;
+  subjectTeacher?: string;
+  coordinator?: string;
+  mentor?: string;
+  hod?: string;
 };
 export type Permission = "profile" | "fees" | "academic" | "editAcademic" | "editFees";
 
@@ -15,8 +19,9 @@ export function permits(actor: Actor, resource: Resource, permission: Permission
   }
   if (actor.role !== "TEACHER" || permission === "fees") return false;
   if (permission === "editAcademic") return actor.sourceId === resource.subjectTeacher;
-  return [resource.subjectTeacher, resource.coordinator, resource.mentor, resource.hod]
-    .includes(actor.sourceId);
+  return [resource.subjectTeacher, resource.coordinator, resource.mentor, resource.hod].includes(
+    actor.sourceId,
+  );
 }
 
 export function validPassword(value: unknown): value is string {
