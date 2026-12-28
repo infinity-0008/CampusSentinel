@@ -1,6 +1,10 @@
 # CampusSentinel
 
-[Run the local Day 1 stack](docs/foundation.md) · Current implementation covers connectivity only. The capabilities below describe the roadmap.
+[Week 1 validation and remaining work](docs/day-7.md) · [Local connectivity setup](docs/foundation.md)
+
+The Week 1 demo includes mock account activation, role-based React views and
+read-only records APIs. The AI and guardian features below are planned.
+Use synthetic data only.
 
 **AI-Powered Student Risk Investigator & Campus Administration Assistant**
 
@@ -25,7 +29,7 @@ CampusSentinel connects these data silos through domain-isolated **FastMCP** ser
 
 ---
 
-## Core Capabilities
+## Planned capabilities
 
 - **Evidence-Based Student Risk Investigation:** Correlates attendance trends, fee balances, and academic metrics against institutional thresholds, surfacing supporting record citations for every alert.
 - **Policy-Grounded Reasoning (RAG):** Performs semantic retrieval over college handbooks, scholarship criteria, attendance rules, and academic regulations using **ChromaDB**.
@@ -36,7 +40,7 @@ CampusSentinel connects these data silos through domain-isolated **FastMCP** ser
 
 ---
 
-## System Architecture
+## Target architecture
 
 CampusSentinel follows a **modular hybrid architecture** that decouples web security, multi-agent orchestration, and standardized MCP data access:
 
@@ -69,6 +73,9 @@ CampusSentinel follows a **modular hybrid architecture** that decouples web secu
            ┌─────────────────┐
            │     MongoDB     │
            └─────────────────┘
+```
+
+## Implementation notes
 
 [Week 1 decisions and synthetic database setup](docs/week-one.md)
 

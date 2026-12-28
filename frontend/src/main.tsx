@@ -5,7 +5,7 @@ import "@fontsource/space-grotesk/400.css";
 import "@fontsource/space-grotesk/700.css";
 import "@fontsource/great-vibes/400.css";
 import "./style.css";
-import { api, type Identity, type Session } from "./api";
+import { api, onSessionExpiry, type Identity, type Session } from "./api";
 import Status from "./Status";
 import Portal from "./Portal";
 
@@ -229,14 +229,18 @@ function App() {
       setNotice("Session expired. Sign in again.");
       setSession(undefined);
     }
-    const listener = (e: Event) => {
-      if ((e as CustomEvent).detail === session?.token) expire();
+    const unsubscribe = onSessionExpiry(session.token, expire);
+    const checkTime = () => {
+      if (Date.now() >= session.expires) expire();
     };
     const timer = setTimeout(expire, session.expires - Date.now());
-    window.addEventListener("expired", listener);
+    window.addEventListener("pageshow", checkTime);
+    document.addEventListener("visibilitychange", checkTime);
     return () => {
       clearTimeout(timer);
-      window.removeEventListener("expired", listener);
+      unsubscribe();
+      window.removeEventListener("pageshow", checkTime);
+      document.removeEventListener("visibilitychange", checkTime);
     };
   }, [session]);
   if (location.pathname === "/status") return <Status />;

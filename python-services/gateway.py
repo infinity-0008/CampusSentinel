@@ -38,7 +38,7 @@ urls = {'students': mcp_url, 'fees': os.getenv('FEES_MCP_URL'),
 @app.post('/internal/records/{operation}')
 async def records(operation: str, request: Request, params: dict):
     if not trusted(os.getenv('GATEWAY_SERVICE_KEY',''), request.headers.get('x-gateway-service','')):
-        return JSONResponse(failure('UNAUTHORIZED'), status_code=401)
+        return JSONResponse(failure('SERVICE_UNAVAILABLE'), status_code=503)
     session = request.headers.get('x-campus-session','')
     role = request.headers.get('x-campus-role','')
     key = os.getenv('MCP_SERVICE_KEY','')

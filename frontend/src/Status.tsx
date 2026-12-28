@@ -25,7 +25,7 @@ export default function Status() {
         <p className="font-mono text-sm text-teal-300">CampusSentinel / Local development</p>
         <h1 className="mt-6 text-4xl font-semibold tracking-tight">System status</h1>
         <ul aria-live="polite" className="my-8 divide-y divide-slate-700 border-y border-slate-700">
-          {["Express API", "Python → FastMCP → MongoDB"].map((label, i) => (
+          {["Express API", "Student service database connection"].map((label, i) => (
             <li key={label} className="flex justify-between gap-4 py-5">
               <span>{label}</span>
               <strong
@@ -38,6 +38,10 @@ export default function Status() {
             </li>
           ))}
         </ul>
+        <p className="mb-6">
+          These checks cover connectivity only. Academic records, fee services and sign-in require
+          separate verification.
+        </p>
         <button
           onClick={refresh}
           disabled={!results}

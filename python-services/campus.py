@@ -20,7 +20,8 @@ def identifier(value):
 
 def actor_for(app, headers, key, now):
     supplied = headers.get('x-campus-service', '')
-    require(len(key) >= 32 and compare_digest(key.encode(), supplied.encode()), 'UNAUTHORIZED')
+    require(len(key) >= 32 and compare_digest(key.encode(), supplied.encode()),
+            'SERVICE_UNAVAILABLE' if supplied else 'UNAUTHORIZED')
     sid = headers.get('x-campus-session', '')
     require(fullmatch(r'[a-f0-9-]{36}', sid), 'UNAUTHORIZED')
     session = app['sessions'].find_one({'_id': sid, 'expiresAt': {'$gt': now}})

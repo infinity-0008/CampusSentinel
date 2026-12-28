@@ -1,6 +1,6 @@
 import { mountRecords } from "./records.js";
 import { MongoClient } from "mongodb";
-import { createApp } from "./app.js";
+import { createApp, handleApiError } from "./app.js";
 import { authRouter } from "./auth.js";
 
 const { GATEWAY_URL, MONGO_URI } = process.env;
@@ -10,4 +10,5 @@ const app = createApp(GATEWAY_URL);
 const { router, authenticate } = await authRouter(client);
 app.use("/api/v1/auth", router);
 mountRecords(app, client, GATEWAY_URL, process.env.GATEWAY_SERVICE_KEY ?? "", authenticate);
+app.use(handleApiError);
 app.listen(3000, "0.0.0.0");

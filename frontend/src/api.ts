@@ -6,6 +6,15 @@ export type Workspace = {
   compact: boolean;
 };
 
+// Keep the bearer token inside this module and React state, off the DOM event bus.
+const expiryHandlers = new Map<string, () => void>();
+export function onSessionExpiry(token: string, handler: () => void) {
+  expiryHandlers.set(token, handler);
+  return () => {
+    expiryHandlers.delete(token);
+  };
+}
+
 const messages: Record<number, string> = {
   400: "Check the fields and try again.",
   401: "Invalid credentials or expired code. Please try again.",
@@ -39,11 +48,14 @@ export async function api<T>(
   });
   if (!response.ok) {
     if (response.status === 401 && token && !signal?.aborted) {
-      window.dispatchEvent(new CustomEvent("expired", { detail: token }));
+      expiryHandlers.get(token)?.();
     }
     throw Error(messages[response.status] ?? "Service unavailable. Please try again.");
   }
-  return response.status === 204 ? (undefined as T) : response.json();
+  if (response.status === 204) return undefined as T;
+  return response.json().catch(() => {
+    throw Error("The service returned an unreadable response. Please retry.");
+  });
 }
 
 export function recordPath(id: string, view: string, term: string, subject: string) {

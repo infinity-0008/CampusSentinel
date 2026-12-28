@@ -89,7 +89,7 @@ function Evidence({ result }: { result: Result<unknown> }) {
 export type Scope = { session: Session; term: string; section: string; subject: string };
 export function Profile({ scope, id }: { scope: Scope; id: string }) {
   const { session, term, subject } = scope;
-  const finance = session.role !== "TEACHER";
+  const finance = session.role === "ADMIN" || session.role === "STUDENT";
   const [view, setView] = useState("attendance-trend");
   const path = (name: string) => recordPath(id, name, term, subject);
   return (
@@ -259,6 +259,7 @@ export function Directory({ scope, select }: ListProps) {
 type Review = {
   matches: { studentId: string; percentage: number; balancePaise: number }[];
   incomplete?: string[];
+  missingInvoices?: string[];
 };
 export function ReviewList({ scope, select }: ListProps) {
   const [fees, setFees] = useState(false);
@@ -291,6 +292,11 @@ export function ReviewList({ scope, select }: ListProps) {
                 <span>{fees ? money(r.balancePaise) : percent(r.percentage)} ↗</span>
               </button>
             ))}
+            {!!result.data.missingInvoices?.length && (
+              <p role="status">
+                Missing invoices · {result.data.missingInvoices.join(", ")}. Balances unknown.
+              </p>
+            )}
             {!!result.data.incomplete?.length && (
               <p>Unresolved · {result.data.incomplete.join(", ")}</p>
             )}

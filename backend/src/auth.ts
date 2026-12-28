@@ -12,6 +12,14 @@ const institutionId = "INS001";
 const issuer = "campus-sentinel";
 const audience = "campus-web";
 const minute = 60000;
+function supportedAccount(user: Row | null): user is Row {
+  return (
+    !!user &&
+    ["ADMIN", "TEACHER", "STUDENT"].includes(user.role) &&
+    typeof user.sourceId === "string" &&
+    !!user.sourceId
+  );
+}
 
 // Local synthetic demo only. A restart deliberately invalidates outstanding tokens.
 export async function authRouter(client: MongoClient) {
@@ -54,7 +62,7 @@ export async function authRouter(client: MongoClient) {
         res.sendStatus(400);
         return;
       }
-      if (!allow(req.path + ":" + id)) {
+      if (!allow(req.path.toLowerCase().replace(/\/+$/, "") + ":" + id)) {
         res.sendStatus(429);
         return;
       }
@@ -196,7 +204,7 @@ export async function authRouter(client: MongoClient) {
       validPassword(password) ? password : "",
       user?.passwordHash ?? dummy,
     );
-    if (!correct || !user || !validPassword(password)) {
+    if (!correct || !supportedAccount(user) || !validPassword(password)) {
       res.sendStatus(401);
       return;
     }
@@ -256,7 +264,7 @@ export async function authRouter(client: MongoClient) {
       },
       { projection: { passwordHash: 0 } },
     );
-    if (!user) {
+    if (!supportedAccount(user)) {
       res.sendStatus(401);
       return;
     }

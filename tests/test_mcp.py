@@ -120,6 +120,8 @@ class Tools(unittest.TestCase):
     def test_authorization(self):
         self.headers['x-campus-service']='wrong'
         fn=self.tools['get_student_profile']
+        self.assertEqual(fn(*ARGS[:2])['error'],'SERVICE_UNAVAILABLE')
+        self.headers.pop('x-campus-service')
         self.assertEqual(fn(*ARGS[:2])['error'],'UNAUTHORIZED')
         self.headers['x-campus-service']='k'*32
         self.user['version']=2

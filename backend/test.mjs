@@ -21,3 +21,19 @@ for (const [name, probe, expected] of [
     assert.deepEqual(await response.json(), { status: expected === 200 ? "ok" : "unavailable" });
   });
 }
+
+test("API errors omit credentials, request bodies and stack traces", async t => {
+  const { handleApiError } = await import("./dist/app.js");
+  const app = createApp("http://gateway:8000");
+  app.get("/error", () => { throw new Error("private"); });
+  app.use(handleApiError);
+  const server = app.listen(0, "127.0.0.1");
+  t.after(() => server.close());
+  await once(server, "listening");
+  const res = await fetch("http://127.0.0.1:" + server.address().port + "/error");
+  assert.equal(res.status, 503);
+  assert.equal(res.headers.get("cache-control"), "no-store");
+  assert.deepEqual(await res.json(), {
+    success: false, error: "SERVICE_UNAVAILABLE", requestId: res.headers.get("x-request-id")
+  });
+});
