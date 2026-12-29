@@ -1,0 +1,57 @@
+name: campus-sentinel
+services:
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${WEB_PORT:-5173}:80"
+    depends_on: [api]
+  api:
+    build: ./backend
+    environment:
+      GATEWAY_URL: http://gateway:8000
+      MONGO_URI: mongodb://mongo:27017
+      AUTH_MODE: mock
+    networks: [default, storage]
+    depends_on:
+      gateway:
+        condition: service_started
+      mongo:
+        condition: service_healthy
+  gateway:
+    build: ./python-services
+    command: ["uvicorn", "gateway:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      MCP_URL: http://records:8001/mcp
+    depends_on: [records]
+  records:
+    build: ./python-services
+    command: ["python", "records.py"]
+    environment:
+      MONGO_URI: mongodb://mongo:27017/college_erp
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks: [default, storage]
+  seed:
+    profiles: [setup]
+    build: ./python-services
+    command: ["python", "/seed/load.py"]
+    volumes: ["./database:/seed:ro"]
+    networks: [storage]
+    depends_on:
+      mongo:
+        condition: service_healthy
+  mongo:
+    image: mongo:8.0
+    volumes: ["database:/data/db"]
+    networks: [storage]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand('ping').ok ? 0 : 1)"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+networks:
+  storage:
+    internal: true
+volumes:
+  database: {}

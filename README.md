@@ -1,5 +1,11 @@
 # CampusSentinel
 
+[Week 1 validation and remaining work](docs/day-7.md) · [Local connectivity setup](docs/foundation.md)
+
+The Week 1 demo includes mock account activation, role-based React views and
+read-only records APIs. The AI and guardian features below are planned.
+Use synthetic data only.
+
 **AI-Powered Student Risk Investigator & Campus Administration Assistant**
 
 [![MCP](https://img.shields.io/badge/Protocol-Model%20Context%20Protocol-blue?style=flat-square)](https://modelcontextprotocol.io)
@@ -23,7 +29,7 @@ CampusSentinel connects these data silos through domain-isolated **FastMCP** ser
 
 ---
 
-## Core Capabilities
+## Planned capabilities
 
 - **Evidence-Based Student Risk Investigation:** Correlates attendance trends, fee balances, and academic metrics against institutional thresholds, surfacing supporting record citations for every alert.
 - **Policy-Grounded Reasoning (RAG):** Performs semantic retrieval over college handbooks, scholarship criteria, attendance rules, and academic regulations using **ChromaDB**.
@@ -34,7 +40,7 @@ CampusSentinel connects these data silos through domain-isolated **FastMCP** ser
 
 ---
 
-## System Architecture
+## Target architecture
 
 CampusSentinel follows a **modular hybrid architecture** that decouples web security, multi-agent orchestration, and standardized MCP data access:
 
@@ -67,3 +73,16 @@ CampusSentinel follows a **modular hybrid architecture** that decouples web secu
            ┌─────────────────┐
            │     MongoDB     │
            └─────────────────┘
+```
+
+## Implementation notes
+
+[Week 1 decisions and synthetic database setup](docs/week-one.md)
+
+[Day 3 authentication and CI](docs/day-3.md)
+
+[Day 4 MCP tools and access rules](docs/day-4.md)
+
+[Day 5 records API, cache and audit contract](docs/day-5.md)
+
+[Day 6 React portal and development tools](docs/day-6.md)
